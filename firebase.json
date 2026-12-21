@@ -4,7 +4,7 @@
   "hosting": {
     "public": ".",
     "ignore": [
-      "**/.*", "**/.*/**", "**/node_modules/**", "tests/**", "security/**", "scripts/**", "rules/**", "**/*.md",
+      "**/.*", "**/.*/**", "**/node_modules/**", "tests/**", "security/**", "migration-reference/**", "scripts/**", "rules/**", "**/*.md",
       "package*.json", "eslint.config.js", "firebase.json", "firestore.rules",
       "**/*.{xlsx,xls,xlsm,csv,tsv,ods,numbers,log}"
     ],
