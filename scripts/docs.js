@@ -18,7 +18,7 @@ export function readme({ name, type, level }) {
     `## Set up\n\n[SETUP.md](SETUP.md) lists everything to do, in order.`,
     `## Layout\n\n| Path | What goes there |\n|------|-----------------|\n| \`src/app/config.js\` | Name, color${cloud ? ", offline use" : ""} |\n| \`src/app/features/\` | One file for each screen, listed in \`index.js\` |\n| \`src/app/rules/\` | Business rules and calculations, with no page or database code |\n| \`src/core/\` | The frame the screens sit in |${cloud ? "\n| `firestore.rules` | Who can read and write |" : ""}`,
     "A screen is `{ id, title, mount(container, context) }`, where `context.list(\"name\")` gives `watch`, `save` and `remove` for a saved list. `features/tasks.js` is an example to replace.",
-    level !== "bare" && `## Check\n\n\`\`\`bash\nnpm run lint\n\`\`\`\n\n\`\`\`bash\nnpm test\n\`\`\`${cloud ? "\n\nDatabase rules (needs Java 21 or newer):\n\n```bash\nnpm run test:rules\n```" : ""}`
+    level !== "bare" && `## Check\n\n\`\`\`bash\nnpm run lint\n\`\`\`\n\n\`\`\`bash\nnpm test\n\`\`\`${cloud ? "\n\nDatabase rules (needs Java 25 or newer):\n\n```bash\nnpm run test:rules\n```" : ""}`
   ]);
 }
 
@@ -31,7 +31,7 @@ export function setupGuide({ type, level, ai }) {
   const computer = steps([
     bare ? "Install [Git](https://git-scm.com). Python 3 runs the app locally." : "Install [Git](https://git-scm.com), [Node.js 24](https://nodejs.org) and the [GitHub CLI](https://cli.github.com), then sign in:" + block("gh auth login"),
     cloud && bare && "Install [Node.js 24](https://nodejs.org), which publishes to Firebase.",
-    cloud && !bare && "To run the database rule tests locally, install Java 21 or newer.",
+    cloud && !bare && "To run the database rule tests locally, install Java 25 or newer.",
     !bare && "Install the packages:" + block("npm install"),
     "Commit what setup made and push it:" + block('git add -A && git commit -m "Set up the project" && git push')
   ]);

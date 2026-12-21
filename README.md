@@ -101,7 +101,7 @@ npm test
 npm run test:rules
 ```
 
-The last needs Java 21 or newer, and downloads Firebase's emulator the first time. GitHub Actions runs all
+The last needs Java 25 or newer, and downloads Firebase's emulator the first time. GitHub Actions runs all
 three on every pull request. `npm test` also builds all nine type and level combinations and runs each one's own checks.
 
 ## Branches

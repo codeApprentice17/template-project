@@ -34,7 +34,7 @@ ${cloud ? "await start({ app: APP, features: FEATURES, access, root });" : "star
 function workflow(template, type, level) {
   let tests = template.slice(0, template.indexOf("  # A temporary test link"));
   if (type === "local") {
-    tests = tests.replace(/ {6}- uses: actions\/setup-java[\s\S]*?java-version: 21\n/, "").replace("      - run: npm run test:rules\n", "");
+    tests = tests.replace(/ {6}- uses: actions\/setup-java[\s\S]*?java-version: 25\n/, "").replace("      - run: npm run test:rules\n", "");
   }
   if (level === "checked") {
     return tests
