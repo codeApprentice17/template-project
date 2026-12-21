@@ -128,7 +128,8 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     edit("sw.js", (text) => text.replace(/const LIBRARIES = .*;/, "const LIBRARIES = [];"));
   }
   if (!cloud) edit("eslint.config.js", (text) => text.replace(', "security/**/*.mjs"', ""));
-  remove("rules", "standards", "WEB-CHAT.md", "tests/template.test.js", "tests/migrate.test.js", "tests/github.test.js", "scripts/setup.js", "scripts/migrate.js", "scripts/docs.js");
+  // The license is the template's; the owner of a new project chooses their own
+  remove("LICENSE", "rules", "standards", "WEB-CHAT.md", "tests/template.test.js", "tests/migrate.test.js", "tests/github.test.js", "scripts/setup.js", "scripts/migrate.js", "scripts/docs.js");
 
   write("README.md", readme(choices));
   write("SETUP.md", setupGuide(choices));

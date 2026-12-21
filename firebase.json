@@ -5,7 +5,7 @@
     "public": ".",
     "ignore": [
       "**/.*", "**/.*/**", "**/node_modules/**", "tests/**", "security/**", "migration-reference/**", "scripts/**", "rules/**", "**/*.md",
-      "package*.json", "eslint.config.js", "firebase.json", "firestore.rules",
+      "package*.json", "eslint.config.js", "LICENSE", "firebase.json", "firestore.rules",
       "**/*.{xlsx,xls,xlsm,csv,tsv,ods,numbers,log}"
     ],
     "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
