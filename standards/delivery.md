@@ -17,7 +17,7 @@ Keep the current host. Introduce `develop` and `main` as described, with a test 
 <!-- end -->
 
 <!-- adopt conform -->
-The owner creates deploy keys and adds them as repository secrets; give them the steps and never handle the key yourself. `migration-reference/.github/workflows/ci.yml.txt` shows Firebase and GitHub Pages deployment.
+The owner creates deploy keys and adds them as repository secrets; give them the steps and never handle the key yourself. `migration-reference/.github/workflows/ci.yml.txt` shows Firebase and GitHub Pages deployment. It deploys only when the repository variable `FIREBASE_PROJECT` is set: if the project names its host's project elsewhere, keep that, so deployment is not silently off.
 
 Done when:
 - [ ] A merged change appears at the expected address with no command run by hand.

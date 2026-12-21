@@ -128,7 +128,7 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     edit("sw.js", (text) => text.replace(/const LIBRARIES = .*;/, "const LIBRARIES = [];"));
   }
   if (!cloud) edit("eslint.config.js", (text) => text.replace(', "security/**/*.mjs"', ""));
-  remove("rules", "standards", "WEB-CHAT.md", "tests/template.test.js", "tests/migrate.test.js", "scripts/setup.js", "scripts/migrate.js", "scripts/docs.js");
+  remove("rules", "standards", "WEB-CHAT.md", "tests/template.test.js", "tests/migrate.test.js", "tests/github.test.js", "scripts/setup.js", "scripts/migrate.js", "scripts/docs.js");
 
   write("README.md", readme(choices));
   write("SETUP.md", setupGuide(choices));
@@ -198,7 +198,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (line.done) process.exit(1);
     name = line.value.trim();
   }
-  console.log("\nWho will use it?\n  open    people sign in and keep their own data on all their devices, and can share it (Firebase)\n  invite  a team shares the same data, by invitation (Firebase)\n  local   no sign-in or syncing: data stays in one browser, and there is nothing else to set up");
+  console.log("\nWho will use it?\n  open    people sign in and keep their own data on all their devices, and can share it, as a family or roommates would (Firebase)\n  invite  a club or workplace team, with roles, by invitation only (Firebase)\n  local   no sign-in or syncing: data stays in one browser, and there is nothing else to set up");
   const type = await ask("type", "Type", RECOMMENDED.type);
   console.log("\nScaffolding:\n  bare     the app only\n  checked  adds lint, tests, CI and a protected main\n  full     adds develop, deployment, offline use and handover notes (recommended)");
   const level = await ask("level", "Level", RECOMMENDED.level);

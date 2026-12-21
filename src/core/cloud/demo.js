@@ -17,6 +17,8 @@ export function demoBackend(storage = localStorage) {
   let onUser = () => {};
 
   return {
+    // Screens use this to leave out what needs a real project
+    demo: true,
     onUser: (callback) => (onUser = callback)(user),
     signIn: async () => onUser(user),
     signOut: async () => onUser(null),

@@ -24,3 +24,9 @@ test("staff do not see admin screens or the team, and phones skip desktop screen
   const owner = await startApp({ access, features, phone: true });
   assert.deepEqual(owner.tabs(), ["Log", "Setup", "Account", "Team"]);
 });
+
+test("demo mode says inviting is off instead of offering a form that fails", async () => {
+  const { root } = await startApp({ access, features: FEATURES, changes: { demo: true } });
+  assert.match(root.querySelector("#team").textContent, /off in demo mode/);
+  assert.equal(root.querySelector("#invite-form"), null);
+});

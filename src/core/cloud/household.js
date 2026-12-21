@@ -17,6 +17,10 @@ export function householdPanel(backend, user, info, reload) {
     }
   };
   const panel = element("section", { id: "household" }, element("h2", {}, "Household"));
+  if (backend.demo) {
+    panel.append(element("p", {}, "Sharing needs a Firebase project, so it is off in demo mode."));
+    return panel;
+  }
 
   if (info.joined) {
     panel.append(

@@ -62,7 +62,8 @@ export function teamPanel(backend, me, onHandedOver) {
     if (done) form.reset();
   });
 
-  const node = element("section", { id: "team" }, element("h2", {}, "Team"), message, rows, form);
+  const node = element("section", { id: "team" }, element("h2", {}, "Team"), message, rows,
+    backend.demo ? element("p", {}, "Inviting people needs a Firebase project, so it is off in demo mode.") : form);
   const stop = backend.watchStaff((list) => {
     team = list;
     rows.replaceChildren(...[...team].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "")).map((person) =>

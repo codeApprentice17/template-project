@@ -9,7 +9,7 @@ Report which of these exist and whether they pass. Change nothing.
 <!-- end -->
 
 <!-- adopt -->
-Keep the project's test runner and linter; add one only where there is none. Add a `Tests` job that runs them, using `migration-reference/.github/workflows/ci.yml.txt` as a guide. Add tests for the most important business rules if there are none. Fix only what stops the checks from running, and list the other failures.
+Keep the project's test runner and linter; add one only where there is none. Add a `Tests` job that runs them, using the `test` job in `migration-reference/.github/workflows/ci.yml.txt` as a guide. Leave out steps for commands the project does not have, such as `test:rules`. Add tests for the most important business rules if there are none. Fix only what stops the checks from running, and list the other failures.
 <!-- end -->
 
 <!-- conform -->
@@ -17,7 +17,7 @@ Keep the project's test runner. Apply the lint rules in `migration-reference/esl
 <!-- end -->
 
 <!-- adopt conform -->
-Protect the main branch as `migration-reference/scripts/github.js.txt` does: no deletion or force push, pull request required, `Tests` required. This changes the repository's settings, so ask first.
+Protect the main branch as `migration-reference/scripts/github.js.txt` does: no deletion or force push, pull request required, `Tests` required. This changes the repository's settings, so ask first. With the GitHub CLI signed in, `node migration-reference/scripts/github.js.txt` will not run as it is: copy it to `scripts/github.js` and run `node scripts/github.js`, which protects the default branch. By hand: **Settings > Rules > Rulesets**.
 
 Done when:
 - [ ] Lint and tests pass locally and in CI.

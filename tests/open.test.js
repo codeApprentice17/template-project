@@ -36,3 +36,9 @@ test("a household member sees the household's data", async () => {
   });
   assert.deepEqual([...watched], ["owner-9"]);
 });
+
+test("demo mode says sharing is off instead of offering an invite that fails", async () => {
+  const { root } = await start({ demo: true });
+  assert.match(root.querySelector("#household").textContent, /off in demo mode/);
+  assert.equal(root.querySelector("#household-invite"), null);
+});

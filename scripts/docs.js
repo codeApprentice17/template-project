@@ -17,7 +17,7 @@ export function readme({ name, type, level }) {
     `## Run it\n\n${level === "bare" ? "" : "Requires Node.js 24.\n\n"}\`\`\`bash\n${level === "bare" ? "python3 -m http.server 8000" : "npm start"}\n\`\`\`\n\nThen open http://localhost:8000.${cloud ? " Until Firebase is set up it runs in demo mode: you are signed in and data stays in your browser." : ""}`,
     `## Set up\n\n[SETUP.md](SETUP.md) lists everything to do, in order.`,
     `## Layout\n\n| Path | What goes there |\n|------|-----------------|\n| \`src/app/config.js\` | Name, color${cloud ? ", offline use" : ""} |\n| \`src/app/features/\` | One file for each screen, listed in \`index.js\` |\n| \`src/app/rules/\` | Business rules and calculations, with no page or database code |\n| \`src/core/\` | The frame the screens sit in |${cloud ? "\n| `firestore.rules` | Who can read and write |" : ""}`,
-    "A screen is `{ id, title, mount(container, context) }`, where `context.list(\"name\")` gives `watch`, `save` and `remove` for a saved list. `features/tasks.js` is an example to replace.",
+    `A screen is \`{ id, title, mount(container, context) }\`, where \`context.list("name")\` gives \`watch\`, \`save\` and \`remove\` for a saved list. ${example(level)} is an example to replace.`,
     level !== "bare" && `## Check\n\n\`\`\`bash\nnpm run lint\n\`\`\`\n\n\`\`\`bash\nnpm test\n\`\`\`${cloud ? "\n\nDatabase rules (needs Java 25 or newer):\n\n```bash\nnpm run test:rules\n```" : ""}`
   ]);
 }
@@ -33,7 +33,8 @@ export function setupGuide({ type, level, ai }) {
     cloud && bare && "Install [Node.js 24](https://nodejs.org), which publishes to Firebase.",
     cloud && !bare && "To run the database rule tests locally, install Java 25 or newer.",
     !bare && "Install the packages:" + block("npm install"),
-    "Commit what setup made and push it:" + block('git add -A && git commit -m "Set up the project" && git push')
+    "Commit what setup made and push it:" + block('git add -A && git commit -m "Set up the project" && git push') +
+      (bare ? "" : "\n\n   This and any other commit made while following this list goes straight to `main`, which is not protected yet. After that, changes arrive by pull request.")
   ]);
 
   const firebase = cloud && steps([
@@ -43,7 +44,7 @@ export function setupGuide({ type, level, ai }) {
     "**By hand:** under **Authentication > Settings > User actions**, turn on **Enable create (sign-up)**." + (type === "invite" ? " Invites need it; signing up gives no access by itself." : ""),
     "**By hand:** under **Firestore Database**, create a database in production mode.",
     "Sign in to Firebase from this folder and choose the project:" + block("npx -y firebase-tools@16.0.1 login") + block("npx -y firebase-tools@16.0.1 use --add"),
-    "Publish the database rules and the app, which is then at `https://YOUR_PROJECT_ID.web.app`:" + block("npx -y firebase-tools@16.0.1 deploy --only firestore:rules,hosting"),
+    "Publish the database rules and the app, which is then at `https://YOUR_PROJECT_ID.web.app`." + (full ? " This first time is by hand; later merges publish for you." : "") + " The address is public at once:" + block("npx -y firebase-tools@16.0.1 deploy --only firestore:rules,hosting"),
     type === "invite" && "**By hand:** make yourself the owner. Under **Authentication > Users**, add yourself and copy your **User UID**. In **Firestore**, add a document to the `staff` collection with that ID and the fields `name`, `email` and `role` = `owner`. Invite everyone else from the app's **Team** tab.",
     "Commit and push `.firebaserc` and `src/core/cloud/firebase-config.js`. Neither is secret:" + block('git add -A && git commit -m "Connect Firebase" && git push')
   ]);
@@ -51,6 +52,8 @@ export function setupGuide({ type, level, ai }) {
   const protect = !bare && join([
     `${full ? "This creates `develop` and protects" : "This protects"} ${branches}, so changes arrive by pull request with passing tests. A private repository needs a paid GitHub plan for protection.`,
     "```bash\nnpm run setup:github\n```",
+    "If it says the branches are not protected, they are not: run it again or add the rule by hand.",
+    full && "Then start working from `develop`:\n\n```bash\ngit fetch && git switch develop\n```",
     `To do it by hand instead: ${full ? "create a `develop` branch from `main`, then " : ""}open the repository's **Settings > Rules > Rulesets > New branch ruleset**. Set it to **Active**, add ${branches} as targets, and tick **Restrict deletions**, **Block force pushes**, **Require a pull request before merging** and **Require status checks to pass**, adding the check \`Tests\`. The check can be picked once the workflow has run once.`
   ]).trim();
 
@@ -110,6 +113,11 @@ function guardrails({ type, level }) {
   return `## The owner does not read the code\n\nSo nothing else will catch a mistake. These rules come before speed.\n\n${rules.join("\n")}`;
 }
 
+// Every file of the example, so that replacing it leaves nothing behind
+const example = (level) => (level === "bare"
+  ? "`src/app/features/tasks.js`, with `src/app/rules/tasks.js`,"
+  : "`src/app/features/tasks.js`, with `src/app/rules/tasks.js` and `tests/tasks.test.js`,");
+
 // Claude Code reads CLAUDE.md; the other tools read AGENTS.md. One holds the instructions.
 export const claudeFile = ({ level }) => (level === "bare" ? "@AGENTS.md\n" : "@AGENTS.md\n\n@DEVELOPMENT.md\n");
 
@@ -120,7 +128,8 @@ export function agents({ type, level, ai }) {
   return join([
     "# Instructions for AI agents",
     !bare && "Before changing anything, read [DEVELOPMENT.md](DEVELOPMENT.md): how to design, build, check and release work here.",
-    `## Where things go\n\n- A screen is a file in \`src/app/features/\`, listed in \`index.js\` there. It is \`{ id, title, mount(container, context) }\`, and \`context.list("name")\` gives \`watch\`, \`save\` and \`remove\` for a saved list. \`tasks.js\` is an example to replace.\n- Rules and calculations go in \`src/app/rules/\`, with no page or database code.\n- \`src/core/\` is the frame shared with the template. Build on it rather than changing it, and do not add a framework or build step.${cloud ? "\n- `firestore.rules` decides who can read and write." : ""}`,
+    `## Where things go\n\n- A screen is a file in \`src/app/features/\`, listed in \`index.js\` there. It is \`{ id, title, mount(container, context) }\`, and \`context.list("name")\` gives \`watch\`, \`save\` and \`remove\` for a saved list. ${example(level)} is an example to replace.\n- Rules and calculations go in \`src/app/rules/\`, with no page or database code.\n- \`src/core/\` is the frame shared with the template. Build on it rather than changing it, and do not add a framework or build step.${cloud ? "\n- `firestore.rules` decides who can read and write." : ""}`,
+    `## Setting up\n\n[SETUP.md](SETUP.md) lists the one-time steps: repository${cloud ? ", Firebase" : ""}${bare ? "" : " and branch protection"}. If they are not done, say so and follow it with the user. Its commits go straight to \`main\`, before the workflow below applies; still ask before each commit, push or publish.`,
     "## Workflow",
     bare
       ? steps([
@@ -129,6 +138,7 @@ export function agents({ type, level, ai }) {
         "Only after approval, commit and push."
       ])
       : branchSteps({ level }),
+    full && "If there is no local `develop`, run `git fetch` and `git switch develop`. If origin has none either, `SETUP.md` is not finished.",
     full && "`main` is the live app. Change it only when the user asks, through a pull request from `develop`. Merging it deploys to production.",
     full && cloud && "GitHub Actions does the deploying, so don't run `firebase deploy` by hand unless the user asks. The test link uses the live accounts and database.",
     ai === "vibe" && guardrails({ type, level }),
@@ -145,9 +155,9 @@ export function development({ type, level, ai }) {
     // With AI help the branch steps are in AGENTS.md
     ai === "none" && `## Branches\n\n${branchSteps({ level }, true)}`,
     "## Understand the request\n\n- Read the code the request touches first. Say what the app does today before saying what you will add.\n- A small, clear request: build it.\n- A feature with real choices (a new screen, new saved data): propose it first, with the choices the owner might change, and wait.\n- Stay within what was asked. Offer extras in a sentence instead of building them.",
-    `## Build it\n\n- Plain HTML, CSS and JavaScript modules. No build step, no framework, and no new dependency without asking.\n- Rules and calculations go in \`src/app/rules/\`, screens in \`src/app/features/\`. \`src/core/\` is shared with the template; change it only when the frame itself must change.\n- Calculations take today's date and the lists as arguments, so they can be tested without a page.\n- Calendar days are \`YYYY-MM-DD\` strings; moments are ISO timestamps. Add up money in cents.\n- Entries have an \`id\`. Leave out empty fields. Give a new kind of record a new list rather than adding it to one that older code would misread.\n- Messages say what happened and what to do. Nothing relies on color alone. Think about a phone first.${full ? "\n- After adding a file, run `npm run files` so it opens offline." : ""}${type === "invite" ? "\n- Name a list `admin_...` if only admins may change it." : ""}${cloud ? "\n- Narrower access goes in `firestore.rules`, with a test in `security/rules.mjs`." : "\n- Data lives only in the browser. Keep old saved entries readable, since there is no server to fix them."}`,
+    `## Build it\n\n- Plain HTML, CSS and JavaScript modules. No build step, no framework, and no new dependency without asking.\n- Rules and calculations go in \`src/app/rules/\`, screens in \`src/app/features/\`. \`src/core/\` is shared with the template; change it only when the frame itself must change.\n- Calculations take today's date and the lists as arguments, so they can be tested without a page.\n- Calendar days are \`YYYY-MM-DD\` strings; moments are ISO timestamps. Add up money in cents.\n- Entries have an \`id\`. Leave out empty fields. Give a new kind of record a new list rather than adding it to one that older code would misread.\n- Messages say what happened and what to do. Nothing relies on color alone. Think about a phone first.${full ? "\n- After adding, renaming or removing a file, run `npm run files` so the offline copy is right." : ""}${type === "invite" ? "\n- Name a list `admin_...` if only admins may change it." : ""}${cloud ? "\n- Narrower access goes in `firestore.rules`, with a test in `security/rules.mjs`." : "\n- Data lives only in the browser. Keep old saved entries readable, since there is no server to fix them."}`,
     `## Check it\n\n- Add tests with the change.\n- \`npm run lint\` and \`npm test\` must both pass${cloud ? ", and `npm run test:rules` if the rules changed" : ""}.\n- Look at the app in a real browser at phone width (375px) and desktop width. Tests do not catch layout problems.\n- When something fails, find the cause before changing things.`,
-    `## Hand it over\n\n- Let the owner try it (\`npm start\`, then a hard reload) before committing.${cloud ? " Once Firebase is set up, `localhost` uses the live data, so say so." : ""}\n- Say what changed, how to try it, what you checked and **what you could not check**.`,
+    `## Hand it over\n\n- Let the owner try it (\`npm start\`, then a hard reload) before committing. If port 8000 is busy, find out what is serving it before trusting the page.${full ? " Some embedded browsers cannot register a service worker, so test offline use in a normal one." : ""}${cloud ? " Once Firebase is set up, `localhost` uses the live data, so say so." : ""}\n- Say what changed, how to try it, what you checked and **what you could not check**.`,
     full && `## Release\n\n1. Pull request into \`develop\`; merge once \`Tests\` passes.\n2. Fast-forward local \`develop\`, then delete the branch here and on origin.\n3. Only when the owner asks: pull request from \`develop\` into \`main\`, merged with a merge commit.${cloud ? " Check changes to `firestore.rules` first: they deploy only from `main`." : ""}\n4. Check the workflow run succeeded and the live app shows the change.`
   ]);
 }
