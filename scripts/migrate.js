@@ -82,7 +82,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const lines = prompt[Symbol.asyncIterator]();
   const ask = async (key, question, fallback) => {
     if (values[key] !== undefined) return values[key];
-    process.stdout.write(`${question}${fallback ? styleText("dim", ` (${fallback})`) : ""}: `);
+    // Readline is told the question too: it redraws its own prompt when the terminal is resized
+    const text = `${question}${fallback ? styleText("dim", ` (${fallback})`) : ""}: `;
+    prompt.setPrompt(text);
+    process.stdout.write(text);
     return (await lines.next()).value?.trim() || fallback;
   };
   const target = await ask("to", "Folder of the project to migrate", "");

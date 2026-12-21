@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, development, setupGuide } from "../scripts/docs.js";
-import { AI, LEVELS, setUp, TYPES } from "../scripts/setup.js";
+import { AI, LEVELS, RECOMMENDED, setUp, TYPES } from "../scripts/setup.js";
 import { newPage, tick } from "./helpers.js";
 
 const template = fileURLToPath(new URL("../", import.meta.url));
@@ -118,4 +118,17 @@ test("the questions can be answered by piping them in", () => {
 
 test("setup refuses choices it does not know", () => {
   assert.throws(() => setUp(new URL("file:///nowhere/"), { name: "x", type: "public", level: "full", color: "#00205b" }), /type/);
+});
+
+test("pressing Enter through setup takes the recommended path", () => {
+  const folder = path.join(work, "recommended");
+  for (const entry of readdirSync(template)) {
+    if (/^(node_modules$|\.git$|\.combinations-)/.test(entry)) continue;
+    cpSync(path.join(template, entry), path.join(folder, entry), { recursive: true });
+  }
+  // An empty name first, which is asked again; then Enter for everything, and yes to deleting
+  const output = execFileSync("node", ["scripts/setup.js"], { cwd: folder, input: "\nMy App\n\n\n\n\n\nyes\n", encoding: "utf8" });
+  assert.match(output, /The name needs letters or numbers/);
+  assert.deepEqual(JSON.parse(readFileSync(path.join(folder, "package.json"), "utf8")).template, RECOMMENDED);
+  assert.match(readFileSync(path.join(folder, "src/app/config.js"), "utf8"), /offline: true,/);
 });

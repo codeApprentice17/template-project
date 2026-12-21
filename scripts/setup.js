@@ -11,6 +11,8 @@ export const TYPES = ["local", "open", "invite"];
 export const LEVELS = ["bare", "checked", "full"];
 // How much AI helps. It changes only the instruction files.
 export const AI = ["none", "assisted", "vibe"];
+// The way the template's authors work, offered to anyone who is not sure. Offline use depends on the type.
+export const RECOMMENDED = { type: "open", level: "full", ai: "assisted" };
 
 export const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -181,16 +183,27 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const lines = prompt[Symbol.asyncIterator]();
   const ask = async (key, question, fallback) => {
     if (values[key] !== undefined) return values[key];
-    process.stdout.write(`${question}${fallback ? styleText("dim", ` (${fallback})`) : ""}: `);
+    // Readline is told the question too: it redraws its own prompt when the terminal is resized
+    const text = `${question}${fallback ? styleText("dim", ` (${fallback})`) : ""}: `;
+    prompt.setPrompt(text);
+    process.stdout.write(text);
     return (await lines.next()).value?.trim() || fallback;
   };
-  const name = (await ask("name", "App name")) ?? "";
-  console.log("\nApp type:\n  local   no sign-in, data stays in the browser\n  open    anyone can create an account (Firebase)\n  invite  a team shares data, by invitation (Firebase)");
-  const type = await ask("type", "Type", "local");
-  console.log("\nScaffolding:\n  bare     the app only\n  checked  adds lint, tests, CI and a protected main\n  full     adds develop, deployment, offline use and handover notes");
-  const level = await ask("level", "Level", "full");
-  console.log("\nHow will you write it?\n  none      on your own\n  assisted  with AI, and you read what it does\n  vibe      AI writes it, with stricter limits since you will not read the code");
-  const ai = await ask("ai", "AI help", "assisted");
+  console.log("Not sure what to pick? Press Enter to take the recommended answer, shown in brackets.\n");
+  let name = (await ask("name", "App name")) ?? "";
+  // Asked again here, so a missing name does not fail after all the other questions
+  while (!slug(name) && values.name === undefined) {
+    console.log("The name needs letters or numbers.");
+    const line = await lines.next();
+    if (line.done) process.exit(1);
+    name = line.value.trim();
+  }
+  console.log("\nWho will use it?\n  open    people sign in and keep their own data on all their devices, and can share it (Firebase)\n  invite  a team shares the same data, by invitation (Firebase)\n  local   no sign-in or syncing: data stays in one browser, and there is nothing else to set up");
+  const type = await ask("type", "Type", RECOMMENDED.type);
+  console.log("\nScaffolding:\n  bare     the app only\n  checked  adds lint, tests, CI and a protected main\n  full     adds develop, deployment, offline use and handover notes (recommended)");
+  const level = await ask("level", "Level", RECOMMENDED.level);
+  console.log("\nHow will you write it?\n  none      on your own\n  assisted  with AI, and you read what it does and approve it (recommended)\n  vibe      AI writes it, with stricter limits since you will not read the code");
+  const ai = await ask("ai", "AI help", RECOMMENDED.ai);
   if (ai === "vibe" && level === "bare") console.log("Note: bare has no tests to catch the AI's mistakes. Consider checked or full.");
   const offline = type === "open" || type === "invite"
     ? /^y/i.test(await ask("offline", "Keep data on the device for offline use? yes/no (no for shared computers)", type === "open" ? "yes" : "no"))
