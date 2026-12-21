@@ -6,6 +6,22 @@ the business logic.
 **Starting from ChatGPT or another web chat?** Follow [WEB-CHAT.md](WEB-CHAT.md).
 **AI assistants:** read [AGENTS.md](AGENTS.md) first.
 
+## Not sure what to choose?
+
+Take the recommended path. It is how the template's authors work: you describe a feature, an AI builds it on its
+own branch, you try it and approve it, tests run, and only then is it merged and published.
+
+| Choice | Recommended |
+|--------|-------------|
+| Scaffolding | `full` |
+| AI help | `assisted` |
+| App type | `open` if people keep their own data, `invite` if a team shares it |
+| Offline use | yes for `open`, no for `invite`, whose computers are often shared |
+
+Choose `local` instead if nobody needs to sign in or see their data on a second device. The two cloud types need
+a free Firebase project, which you create by hand; `SETUP.md` takes you through it, and the app runs in a demo
+mode until then. In setup, press Enter to take each recommended answer.
+
 ## Start a new project
 
 1. **By hand:** install [Git](https://git-scm.com) and [Node.js 24](https://nodejs.org).
@@ -24,7 +40,7 @@ the business logic.
    ```
 
    An AI assistant can answer them all at once instead, for example
-   `npm run setup -- --name "My App" --type local --level full --ai vibe --color "#00205b" --yes`.
+   `npm run setup -- --name "My App" --type open --level full --ai assisted --offline yes --color "#00205b" --yes`.
 
 5. Follow the `SETUP.md` it writes. It lists everything left for your choices, both commands and steps done
    by hand on GitHub and Firebase.
@@ -84,6 +100,8 @@ It asks which project, what kind of app it is, and how closely to follow each la
 | `report` (default) | Lists the gaps and changes nothing |
 | `adopt` | Adds what is missing and keeps the project's conventions |
 | `conform` | Also changes conventions to match, after you approve the list |
+
+Start with `report`, which is safe. Once you have read the gaps, `adopt` is the recommended next step.
 
 It writes `MIGRATE.md` and `migration-reference/` into that project and changes nothing else. Then open the
 project with your agent and say "Follow MIGRATE.md". Commit your work there first.
