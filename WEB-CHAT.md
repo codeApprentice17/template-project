@@ -48,8 +48,8 @@ Whichever route, start with this, using your repository's address:
 ```text
 Set up a new project in https://github.com/YOU/YOUR-PROJECT from its template.
 Read AGENTS.md and README.md there first. Tell me honestly what you can and cannot do with your tools.
-Ask me the setup questions one at a time and explain the choices plainly. Do not run setup until I agree,
-because it deletes what I do not choose. Then take me through SETUP.md one step at a time.
+Ask me the setup questions one at a time and explain the choices plainly. If I am not sure, suggest the
+recommended path in README.md. Do not run setup until I agree, because it deletes what I do not choose. Then take me through SETUP.md one step at a time.
 ```
 
 ## A. Cloud coding agent
