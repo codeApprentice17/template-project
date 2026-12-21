@@ -45,6 +45,7 @@ for (const type of TYPES) {
       assert.equal(has("package.json"), level !== "bare");
       assert.equal(has("sw.js"), level === "full");
       assert.equal(has("HANDOVER.md"), level === "full");
+      assert.equal(has("LICENSE"), false);
       assert.equal(has("standards") || has("scripts/migrate.js") || has("WEB-CHAT.md"), false);
       assert.match(read("index.html"), /<title>Tool "Crib" &amp; Co<\/title>/);
       assert.match(read("SETUP.md"), /## 1\. Your computer/);
