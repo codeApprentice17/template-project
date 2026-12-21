@@ -168,3 +168,8 @@ three on every pull request. `npm test` also builds all nine type and level comb
 | `feature/...` | One feature each, branched from `develop` |
 
 How to work in the project is in [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## License
+
+[MIT](LICENSE): use and change the template as you like, keeping the copyright notice. Setup removes the file from a
+new project, so that you can choose your own.
