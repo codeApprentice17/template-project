@@ -1,6 +1,6 @@
 # Development guide
 
-How to do work well here, for people and coding agents alike. [CLAUDE.md](CLAUDE.md) holds the branch and
+How to do work well here, for people and coding agents alike. [AGENTS.md](AGENTS.md) holds the branch and
 release rules. [README.md](README.md) explains the layout. This is the template itself: the instructions new projects get are
 written by `scripts/docs.js`, so update them there too.
 

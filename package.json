@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "files": "node scripts/files.js",
     "setup": "node scripts/setup.js",
+    "migrate": "node scripts/migrate.js",
     "setup:github": "node scripts/github.js"
   },
   "devDependencies": {

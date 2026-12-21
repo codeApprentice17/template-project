@@ -3,6 +3,9 @@
 A starting point for small web apps. Choose what kind of app you want and how much scaffolding, then write
 the business logic.
 
+**Starting from ChatGPT or another web chat?** Follow [WEB-CHAT.md](WEB-CHAT.md).
+**AI assistants:** read [AGENTS.md](AGENTS.md) first.
+
 ## Start a new project
 
 1. **By hand:** install [Git](https://git-scm.com) and [Node.js 24](https://nodejs.org).
@@ -26,6 +29,9 @@ the business logic.
 5. Follow the `SETUP.md` it writes. It lists everything left for your choices, both commands and steps done
    by hand on GitHub and Firebase.
 
+Working with an AI? [AI-SETUP.md](AI-SETUP.md) covers Claude Code, Codex, Cline, Cursor, Antigravity and local
+models.
+
 ## The choices
 
 | App type | Sign-in | Data | Needs Firebase |
@@ -42,8 +48,8 @@ the business logic.
 
 | AI help | What the instructions say |
 |---------|---------------------------|
-| `none` | A guide for people; no `CLAUDE.md` |
-| `assisted` | `CLAUDE.md`: propose, show, wait for approval, then commit |
+| `none` | A guide for people; no AI files |
+| `assisted` | `AGENTS.md`, `CLAUDE.md` and `AI-SETUP.md`: propose, show, wait for approval, then commit |
 | `vibe` | The same, with stricter limits for an owner who will not read the code: plain language, ask before risky changes, tests and a browser check for every change |
 
 The AI choice changes only instruction files. Sign-in, database rules, CI and branch protection are the same
@@ -52,6 +58,37 @@ protection enforce anything, so choose `checked` or `full` for `vibe`.
 
 Setup also asks the name and color, and for cloud apps whether to keep data on the device for offline use.
 It deletes what you did not choose.
+
+## Bring an existing project up to these standards
+
+Instead of starting fresh, you can have your AI agent migrate a project you already have. From a clone of this
+template:
+
+```bash
+npm run migrate
+```
+
+It asks which project, what kind of app it is, and how closely to follow each layer:
+
+| Layer | What it covers |
+|-------|----------------|
+| `workflow` | `AGENTS.md`, `CLAUDE.md`, `DEVELOPMENT.md`, feature branches and approval |
+| `checks` | Lint, tests, CI and branch protection |
+| `delivery` | `develop`, test address, automatic deployment and handover |
+| `data-safety` | Access rules in the repository, with tests |
+| `structure` | Business rules separate from screens and storage |
+
+| Compliance | What the agent does |
+|------------|---------------------|
+| `skip` | Nothing |
+| `report` (default) | Lists the gaps and changes nothing |
+| `adopt` | Adds what is missing and keeps the project's conventions |
+| `conform` | Also changes conventions to match, after you approve the list |
+
+It writes `MIGRATE.md` and `migration-reference/` into that project and changes nothing else. Then open the
+project with your agent and say "Follow MIGRATE.md". Commit your work there first.
+
+The standards are in `standards/`, one file for each layer.
 
 ## Write your app
 

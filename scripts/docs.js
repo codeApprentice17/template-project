@@ -67,7 +67,7 @@ export function setupGuide({ type, level, ai }) {
   return join([
     "# Setup",
     "Do these once, in order. Steps marked **By hand** happen on a website; the rest are commands run in this folder.",
-    ai !== "none" && "Your AI assistant can run the commands and talk you through the **By hand** steps: ask it to follow this file with you. Sign in, and enter passwords and keys, yourself.",
+    ai !== "none" && "[AI-SETUP.md](AI-SETUP.md) explains how to set up your AI tool. Your AI assistant can run the commands and talk you through the **By hand** steps: ask it to follow this file with you. Sign in, and enter passwords and keys, yourself.",
     `## 1. Your computer and repository\n\n${computer}`,
     cloud && `## 2. Firebase\n\nThe free Spark plan is enough.\n\n${firebase}`,
     protect && `## ${cloud ? 3 : 2}. Protect ${branches.replaceAll("`", "")}\n\n${protect}`,
@@ -110,15 +110,18 @@ function guardrails({ type, level }) {
   return `## The owner does not read the code\n\nSo nothing else will catch a mistake. These rules come before speed.\n\n${rules.join("\n")}`;
 }
 
-export function claude({ type, level, ai }) {
+// Claude Code reads CLAUDE.md; the other tools read AGENTS.md. One holds the instructions.
+export const claudeFile = ({ level }) => (level === "bare" ? "@AGENTS.md\n" : "@AGENTS.md\n\n@DEVELOPMENT.md\n");
+
+export function agents({ type, level, ai }) {
   const full = level === "full";
   const bare = level === "bare";
+  const cloud = type !== "local";
   return join([
+    "# Instructions for AI agents",
     !bare && "Before changing anything, read [DEVELOPMENT.md](DEVELOPMENT.md): how to design, build, check and release work here.",
-    !bare && "@DEVELOPMENT.md",
-    "# Development workflow",
-    bare && "Plain HTML, CSS and JavaScript with no build step. Screens go in `src/app/features/`, rules and calculations in `src/app/rules/`.",
-    "For all development work:",
+    `## Where things go\n\n- A screen is a file in \`src/app/features/\`, listed in \`index.js\` there. It is \`{ id, title, mount(container, context) }\`, and \`context.list("name")\` gives \`watch\`, \`save\` and \`remove\` for a saved list. \`tasks.js\` is an example to replace.\n- Rules and calculations go in \`src/app/rules/\`, with no page or database code.\n- \`src/core/\` is the frame shared with the template. Build on it rather than changing it, and do not add a framework or build step.${cloud ? "\n- `firestore.rules` decides who can read and write." : ""}`,
+    "## Workflow",
     bare
       ? steps([
         "Propose anything with real choices first, and wait.",
@@ -127,7 +130,7 @@ export function claude({ type, level, ai }) {
       ])
       : branchSteps({ level }),
     full && "`main` is the live app. Change it only when the user asks, through a pull request from `develop`. Merging it deploys to production.",
-    full && type !== "local" && "GitHub Actions does the deploying, so don't run `firebase deploy` by hand unless the user asks. The test link uses the live accounts and database.",
+    full && cloud && "GitHub Actions does the deploying, so don't run `firebase deploy` by hand unless the user asks. The test link uses the live accounts and database.",
     ai === "vibe" && guardrails({ type, level }),
     "Never commit real names or other personal information."
   ]);
@@ -139,7 +142,7 @@ export function development({ type, level, ai }) {
   return join([
     "# Development guide",
     `How to do work well here${ai === "none" ? "" : ", for people and coding agents alike"}. [README.md](README.md) explains the layout.`,
-    // With AI help the branch steps are in CLAUDE.md
+    // With AI help the branch steps are in AGENTS.md
     ai === "none" && `## Branches\n\n${branchSteps({ level }, true)}`,
     "## Understand the request\n\n- Read the code the request touches first. Say what the app does today before saying what you will add.\n- A small, clear request: build it.\n- A feature with real choices (a new screen, new saved data): propose it first, with the choices the owner might change, and wait.\n- Stay within what was asked. Offer extras in a sentence instead of building them.",
     `## Build it\n\n- Plain HTML, CSS and JavaScript modules. No build step, no framework, and no new dependency without asking.\n- Rules and calculations go in \`src/app/rules/\`, screens in \`src/app/features/\`. \`src/core/\` is shared with the template; change it only when the frame itself must change.\n- Calculations take today's date and the lists as arguments, so they can be tested without a page.\n- Calendar days are \`YYYY-MM-DD\` strings; moments are ISO timestamps. Add up money in cents.\n- Entries have an \`id\`. Leave out empty fields. Give a new kind of record a new list rather than adding it to one that older code would misread.\n- Messages say what happened and what to do. Nothing relies on color alone. Think about a phone first.${full ? "\n- After adding a file, run `npm run files` so it opens offline." : ""}${type === "invite" ? "\n- Name a list `admin_...` if only admins may change it." : ""}${cloud ? "\n- Narrower access goes in `firestore.rules`, with a test in `security/rules.mjs`." : "\n- Data lives only in the browser. Keep old saved entries readable, since there is no server to fix them."}`,
