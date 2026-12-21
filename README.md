@@ -15,10 +15,10 @@ own branch, you try it and approve it, tests run, and only then is it merged and
 |--------|-------------|
 | Scaffolding | `full` |
 | AI help | `assisted` |
-| App type | `open` if people keep their own data, `invite` if a team shares it |
+| App type | `open` for people, families and roommates; `invite` for a club or workplace team with roles |
 | Offline use | yes for `open`, no for `invite`, whose computers are often shared |
 
-Choose `local` instead if nobody needs to sign in or see their data on a second device. The two cloud types need
+Choose `vibe` for AI help if you will not read the code at all. Choose `local` instead if nobody needs to sign in or see their data on a second device. The two cloud types need
 a free Firebase project, which you create by hand; `SETUP.md` takes you through it, and the app runs in a demo
 mode until then. In setup, press Enter to take each recommended answer.
 

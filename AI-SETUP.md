@@ -15,7 +15,7 @@ Before asking for changes, ask your AI:
 
 > Which instruction files did you read, where does business logic go, and what do you do before committing?
 
-It should name `AGENTS.md`, `src/app/` (in a fresh template, running setup first) and waiting for your
+It should name `AGENTS.md`, give the same place for business logic as that file does, and say it waits for your
 approval. If it cannot, tell it: "Read AGENTS.md and follow it."
 
 ## Your tool
@@ -45,8 +45,8 @@ reads `AGENTS.md`.
   OLLAMA_CONTEXT_LENGTH=64000 ollama serve
   ```
 
-- Small models miss instructions more often. Ask for one small change at a time, choose `vibe` or `assisted`
-  with `checked` or `full`, and let the tests and branch protection catch mistakes.
+- Small models miss instructions more often. Ask for one small change at a time, and let tests and branch
+  protection catch mistakes.
 
 ## For every tool
 

@@ -17,7 +17,7 @@ Keep the database. Bring access in line with the matching reference in `migratio
 <!-- end -->
 
 <!-- adopt conform -->
-Test against a local emulator or test database, never live data. `migration-reference/security/rules.mjs.txt` shows how.
+Test against a local emulator or test database, never live data. `migration-reference/security/rules.mjs.txt` shows how; write tests for this project's own data. For Firebase, add the script `"test:rules": "npx -y firebase-tools@16.0.1 emulators:exec --only firestore --project demo-test \"node --test security/rules.mjs\""`, keeping the `demo-` project ID so the real project is never touched. It needs Java 25 or newer, locally and in the CI `Tests` job. Ask before adding any dependency, and keep the emulator's `*-debug.log` files and the tests out of git or the published site.
 
 Done when:
 - [ ] Tests show a signed-out person and another user are refused.
