@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, sym
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { claude, development, setupGuide } from "../scripts/docs.js";
+import { agents, development, setupGuide } from "../scripts/docs.js";
 import { AI, LEVELS, setUp, TYPES } from "../scripts/setup.js";
 import { newPage, tick } from "./helpers.js";
 
@@ -45,6 +45,7 @@ for (const type of TYPES) {
       assert.equal(has("package.json"), level !== "bare");
       assert.equal(has("sw.js"), level === "full");
       assert.equal(has("HANDOVER.md"), level === "full");
+      assert.equal(has("standards") || has("scripts/migrate.js") || has("WEB-CHAT.md"), false);
       assert.match(read("index.html"), /<title>Tool "Crib" &amp; Co<\/title>/);
       assert.match(read("SETUP.md"), /## 1\. Your computer/);
       assert.equal(read("SETUP.md").includes("## 2. Firebase"), type !== "local");
@@ -73,9 +74,9 @@ for (const type of TYPES) {
 test("instructions match how much AI helps", () => {
   for (const type of TYPES) {
     for (const level of LEVELS) {
-      assert.match(claude({ type, level, ai: "vibe" }), /does not read the code/);
-      assert.doesNotMatch(claude({ type, level, ai: "assisted" }), /does not read the code/);
-      assert.equal(claude({ type, level, ai: "vibe" }).includes("npm test"), level !== "bare");
+      assert.match(agents({ type, level, ai: "vibe" }), /does not read the code/);
+      assert.doesNotMatch(agents({ type, level, ai: "assisted" }), /does not read the code/);
+      assert.equal(agents({ type, level, ai: "vibe" }).includes("npm test"), level !== "bare");
       assert.equal(setupGuide({ type, level, ai: "none" }).includes("AI assistant"), false);
       assert.match(development({ type, level, ai: "none" }), /## Branches/);
     }
@@ -92,7 +93,15 @@ test("setup writes AI instructions only when asked for", (t) => {
       }
       t.diagnostic(`${level}, ${ai}`);
       setUp(pathToFileURL(`${folder}/`), { name: "Try", type: "local", level, ai, color: "#00205b" });
-      assert.equal(existsSync(path.join(folder, "CLAUDE.md")), ai !== "none", `${level}, ${ai}`);
+      for (const file of ["AGENTS.md", "CLAUDE.md", "AI-SETUP.md"]) {
+        assert.equal(existsSync(path.join(folder, file)), ai !== "none", `${level}, ${ai}, ${file}`);
+      }
+      // Every file an instruction file brings in is there
+      if (ai !== "none") {
+        for (const [, name] of readFileSync(path.join(folder, "CLAUDE.md"), "utf8").matchAll(/^@(\S+)$/gm)) {
+          assert.ok(existsSync(path.join(folder, name)), `${level}, ${ai}, ${name}`);
+        }
+      }
     }
   }
 });
@@ -104,7 +113,7 @@ test("the questions can be answered by piping them in", () => {
     cpSync(path.join(template, entry), path.join(folder, entry), { recursive: true });
   }
   execFileSync(process.execPath, ["scripts/setup.js"], { cwd: folder, input: "Piped\nlocal\nchecked\nvibe\n#00205b\nyes\n", stdio: "pipe" });
-  assert.match(readFileSync(path.join(folder, "CLAUDE.md"), "utf8"), /does not read the code/);
+  assert.match(readFileSync(path.join(folder, "AGENTS.md"), "utf8"), /does not read the code/);
 });
 
 test("setup refuses choices it does not know", () => {

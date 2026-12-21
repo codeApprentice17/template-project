@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { parseArgs, styleText } from "node:util";
 import { pathToFileURL } from "node:url";
-import { claude, development, handover, readme, setupGuide } from "./docs.js";
+import { agents, claudeFile, development, handover, readme, setupGuide } from "./docs.js";
 import { appFiles, withFiles } from "./files.js";
 
 export const TYPES = ["local", "open", "invite"];
@@ -84,6 +84,12 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
   const remove = (...files) => files.forEach((file) => rmSync(at(file), { recursive: true, force: true }));
   const cloud = type !== "local";
   const choices = { name, type, level, ai };
+  // The template's own instructions are replaced by the project's, or removed for someone working alone
+  const instruct = () => {
+    if (ai === "none") return remove("AGENTS.md", "CLAUDE.md", "AI-SETUP.md");
+    write("AGENTS.md", agents(choices));
+    write("CLAUDE.md", claudeFile(choices));
+  };
 
   edit("src/app/config.js", (text) => text
     .replace(/ {2}id: .*,/, () => `  id: "${slug(name)}",`)
@@ -120,15 +126,15 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     edit("sw.js", (text) => text.replace(/const LIBRARIES = .*;/, "const LIBRARIES = [];"));
   }
   if (!cloud) edit("eslint.config.js", (text) => text.replace(', "security/**/*.mjs"', ""));
-  remove("rules", "tests/template.test.js", "scripts/setup.js", "scripts/docs.js");
+  remove("rules", "standards", "WEB-CHAT.md", "tests/template.test.js", "tests/migrate.test.js", "scripts/setup.js", "scripts/migrate.js", "scripts/docs.js");
 
   write("README.md", readme(choices));
   write("SETUP.md", setupGuide(choices));
 
   if (level === "bare") {
     remove(".github", "tests", "security", "scripts", "package.json", "package-lock.json", "eslint.config.js",
-      "sw.js", "CLAUDE.md", "DEVELOPMENT.md", "HANDOVER.md");
-    if (ai !== "none") write("CLAUDE.md", claude(choices));
+      "sw.js", "DEVELOPMENT.md", "HANDOVER.md");
+    instruct();
     return;
   }
 
@@ -136,6 +142,7 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     data.name = slug(name);
     data.template = { type, level, ai };
     delete data.scripts.setup;
+    delete data.scripts.migrate;
     if (!cloud) {
       delete data.scripts["test:rules"];
       delete data.devDependencies["@firebase/rules-unit-testing"];
@@ -144,8 +151,7 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     if (level !== "full") delete data.scripts.files;
   });
   edit(".github/workflows/ci.yml", (text) => workflow(text, type, level));
-  if (ai === "none") remove("CLAUDE.md");
-  else write("CLAUDE.md", claude(choices));
+  instruct();
   write("DEVELOPMENT.md", development(choices));
   if (level === "full") {
     write("HANDOVER.md", handover(choices));
