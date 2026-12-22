@@ -27,6 +27,7 @@ const FILES = [
   "src/core/cloud/token.js",
   "src/core/dom.js",
   "src/core/frame.js",
+  "src/core/install.js",
   "src/core/local/start.js",
   "src/core/local/store.js",
   "src/main.js",

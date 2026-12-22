@@ -10,16 +10,17 @@ coached step by step, whichever they choose. Say the same if a needed tool stops
 First work out which of these the owner wants, and ask if unsure.
 
 **Start a new app from this copy.** Do not write app code yet. Ask the setup questions in
-[README.md](README.md#the-choices): name, app type, scaffolding level, how much AI helps, offline use and
-color. Explain the choices plainly. If the owner is unsure, suggest the
+[README.md](README.md#the-choices): name, app type, scaffolding level, how much AI helps, offline use,
+whether phones are shown how to add it to the home screen, and color. Explain the choices plainly. If the owner is unsure, suggest the
 [recommended path](README.md#not-sure-what-to-choose), say why, and ask who will use the app to pick the type.
 Then run setup with what they agree to, for example:
 
 ```bash
-npm run setup -- --name "My App" --type open --level full --ai assisted --offline yes --color "#1c5cab" --yes
+npm run setup -- --name "My App" --type open --level full --ai assisted --offline yes --install yes --color "#1c5cab" --yes
 ```
 
-It deletes what was not chosen, including this file. Then read the new `AGENTS.md`, if there is one, and follow
+It deletes what was not chosen, including this file. The icon it leaves is a placeholder: offer to design one.
+Then read the new `AGENTS.md`, if there is one, and follow
 `SETUP.md`.
 
 **Bring an existing project up to these standards.** Run `npm run migrate` (see [README.md](README.md)), then

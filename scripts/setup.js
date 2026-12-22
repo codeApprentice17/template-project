@@ -6,6 +6,8 @@ import { parseArgs, styleText } from "node:util";
 import { pathToFileURL } from "node:url";
 import { agents, claudeFile, development, handover, readme, setupGuide } from "./docs.js";
 import { appFiles, withFiles } from "./files.js";
+import SHAPES from "./icon-design.js";
+import { drawIcons } from "./icons.js";
 
 export const TYPES = ["local", "open", "invite"];
 export const LEVELS = ["bare", "checked", "full"];
@@ -16,10 +18,10 @@ export const RECOMMENDED = { type: "open", level: "full", ai: "assisted" };
 
 export const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-const main = ({ cloud, access, offline }) => `import { APP } from "./app/config.js";
+const main = ({ cloud, access, offline, install }) => `import { APP } from "./app/config.js";
 import { FEATURES } from "./app/features/index.js";
 import { start } from "./core/${cloud ? "cloud" : "local"}/start.js";
-${cloud ? `import { access } from "./core/cloud/${access}.js";\n` : ""}
+${cloud ? `import { access } from "./core/cloud/${access}.js";\n` : ""}${install ? `import { installCard } from "./core/install.js";\n` : ""}
 const root = document.getElementById("root");
 document.title = APP.name;
 document.documentElement.style.setProperty("--accent", APP.color);
@@ -29,8 +31,8 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch((error) => console.warn("Offline support is unavailable:", error));
 }
 ` : ""}
-${cloud ? "await start({ app: APP, features: FEATURES, access, root });" : "start({ app: APP, features: FEATURES, root });"}
-`;
+${install ? `const install = installCard(APP.name${cloud ? "" : ", { signIn: false }"});\n` : ""}${cloud ? "await start({ app: APP, features: FEATURES, access, root });" : "start({ app: APP, features: FEATURES, root });"}
+${install ? "if (install) root.prepend(install);\n" : ""}`;
 
 // The workflow for the choices made: the template's own is the fullest
 function workflow(template, type, level) {
@@ -68,7 +70,7 @@ function workflow(template, type, level) {
 `;
 }
 
-export function setUp(root, { name, type, level, ai = "assisted", offline = true, color }) {
+export function setUp(root, { name, type, level, ai = "assisted", offline = true, install = true, color }) {
   if (!slug(name)) throw new Error("The name needs letters or numbers.");
   if (!TYPES.includes(type)) throw new Error(`The type is one of: ${TYPES.join(", ")}.`);
   if (!LEVELS.includes(level)) throw new Error(`The level is one of: ${LEVELS.join(", ")}.`);
@@ -85,7 +87,9 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
   });
   const remove = (...files) => files.forEach((file) => rmSync(at(file), { recursive: true, force: true }));
   const cloud = type !== "local";
-  const choices = { name, type, level, ai };
+  const choices = { name, type, level, ai, install };
+  // The placeholder icon, in the color chosen
+  drawIcons(root, { color, shapes: SHAPES });
   // The template's own instructions are replaced by the project's, or removed for someone working alone
   const instruct = () => {
     if (ai === "none") return remove("AGENTS.md", "CLAUDE.md", "AI-SETUP.md");
@@ -104,7 +108,14 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     .replace(/<title>.*<\/title>/, () => `<title>${html}</title>`)
     .replace(/(name="theme-color" content=")[^"]*/, `$1${color}`));
   json("manifest.webmanifest", (data) => Object.assign(data, { name, short_name: name, theme_color: color }));
-  write("src/main.js", main({ cloud, access: type, offline: level === "full" }));
+  write("src/main.js", main({ cloud, access: type, offline: level === "full", install }));
+  if (!install) {
+    // An ordinary web page, which opens in the browser
+    remove("src/core/install.js", "tests/install.test.js");
+    edit("styles.css", (text) => text.replace(/^(\.install|@media .*\.install).*\n/gm, ""));
+    edit("index.html", (text) => text.replace(/ *<meta name="mobile-web-app-capable".*\n/, ""));
+    json("manifest.webmanifest", (data) => Object.assign(data, { display: "browser" }));
+  }
 
   if (cloud) {
     write("firestore.rules", read(`rules/${type}.rules`));
@@ -173,7 +184,7 @@ function uncommitted() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({
-    options: { ...Object.fromEntries(["name", "type", "level", "ai", "offline", "color"].map((key) => [key, { type: "string" }])), yes: { type: "boolean" } }
+    options: { ...Object.fromEntries(["name", "type", "level", "ai", "offline", "install", "color"].map((key) => [key, { type: "string" }])), yes: { type: "boolean" } }
   });
   if (uncommitted()) {
     console.error("Commit or undo your changes first: setup deletes files.");
@@ -209,10 +220,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const offline = type === "open" || type === "invite"
     ? /^y/i.test(await ask("offline", "Keep data on the device for offline use? yes/no (no for shared computers)", type === "open" ? "yes" : "no"))
     : false;
+  const install = /^y/i.test(await ask("install", "Offer to add it to the home screen on phones? yes/no", "yes"));
   const color = await ask("color", "Main color", "#1c5cab");
   const sure = values.yes || /^y/i.test(await ask("sure", "Setup deletes the parts you did not choose. Continue? yes/no", "no"));
   prompt.close();
   if (!sure) process.exit(1);
-  setUp(pathToFileURL(`${process.cwd()}/`), { name, type, level, ai, offline, color });
+  setUp(pathToFileURL(`${process.cwd()}/`), { name, type, level, ai, offline, install, color });
   console.log("\nDone. Follow SETUP.md for the rest.");
 }
