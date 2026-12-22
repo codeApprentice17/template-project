@@ -124,7 +124,7 @@ export function setUp(root, { name, type, level, ai = "assisted", offline = true
     });
   } else {
     remove("src/core/cloud", "firestore.rules", "firebase.json", ".firebaserc", "security",
-      "tests/cloud-helpers.js", "tests/open.test.js", "tests/invite.test.js", "tests/roles.test.js");
+      "tests/cloud-helpers.js", "tests/token.test.js", "tests/open.test.js", "tests/invite.test.js", "tests/roles.test.js");
     edit("sw.js", (text) => text.replace(/const LIBRARIES = .*;/, "const LIBRARIES = [];"));
   }
   if (!cloud) edit("eslint.config.js", (text) => text.replace(', "security/**/*.mjs"', ""));
