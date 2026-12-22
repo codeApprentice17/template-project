@@ -40,7 +40,7 @@ mode until then. In setup, press Enter to take each recommended answer.
    ```
 
    An AI assistant can answer them all at once instead, for example
-   `npm run setup -- --name "My App" --type open --level full --ai assisted --offline yes --color "#00205b" --yes`.
+   `npm run setup -- --name "My App" --type open --level full --ai assisted --offline yes --install yes --color "#00205b" --yes`.
 
 5. Follow the `SETUP.md` it writes. It lists everything left for your choices, both commands and steps done
    by hand on GitHub and Firebase.
@@ -72,7 +72,8 @@ The AI choice changes only instruction files. Sign-in, database rules, CI and br
 tested files and scripts whichever you pick. The limits are instructions to the AI: only CI and branch
 protection enforce anything, so choose `checked` or `full` for `vibe`.
 
-Setup also asks the name and color, and for cloud apps whether to keep data on the device for offline use.
+Setup also asks the name and color, whether phones should be shown how to add the app to their home screen
+(yes unless you say no), and for cloud apps whether to keep data on the device for offline use.
 It deletes what you did not choose.
 
 ## Bring an existing project up to these standards
@@ -140,7 +141,7 @@ The rest:
 | `src/core/` | The frame: `local/` keeps data in the browser, `cloud/` has sign-in and Firebase |
 | `firestore.rules` | Who can read and write. `rules/` holds the starting point for each access model |
 | `tests/`, `security/` | App tests and database rule tests |
-| `scripts/` | Setup, the instructions it writes, and the list of files saved for offline use |
+| `scripts/` | Setup, the instructions it writes, the list of files saved for offline use, and the icon drawing |
 
 ## Checks
 

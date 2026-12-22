@@ -113,8 +113,29 @@ test("the questions can be answered by piping them in", () => {
     if (/^(node_modules$|\.git$|\.combinations-)/.test(entry)) continue;
     cpSync(path.join(template, entry), path.join(folder, entry), { recursive: true });
   }
-  execFileSync(process.execPath, ["scripts/setup.js"], { cwd: folder, input: "Piped\nlocal\nchecked\nvibe\n#00205b\nyes\n", stdio: "pipe" });
+  execFileSync(process.execPath, ["scripts/setup.js"], { cwd: folder, input: "Piped\nlocal\nchecked\nvibe\nyes\n#00205b\nyes\n", stdio: "pipe" });
   assert.match(readFileSync(path.join(folder, "AGENTS.md"), "utf8"), /does not read the code/);
+});
+
+test("without the home screen offer, the app is an ordinary web page", () => {
+  for (const type of ["local", "open"]) {
+    const folder = path.join(work, `no-install-${type}`);
+    for (const entry of readdirSync(template)) {
+      if (/^(node_modules$|\.git$|\.combinations-)/.test(entry)) continue;
+      cpSync(path.join(template, entry), path.join(folder, entry), { recursive: true });
+    }
+    symlinkSync(path.join(template, "node_modules"), path.join(folder, "node_modules"));
+    setUp(pathToFileURL(`${folder}/`), { name: "Try", type, level: "full", install: false, color: "#00205b" });
+    const read = (file) => readFileSync(path.join(folder, file), "utf8");
+    assert.equal(existsSync(path.join(folder, "src/core/install.js")), false);
+    assert.doesNotMatch(read("src/main.js") + read("styles.css") + read("sw.js"), /install\.js|installCard|\.install/);
+    assert.equal(JSON.parse(read("manifest.webmanifest")).display, "browser");
+    assert.doesNotMatch(read("DEVELOPMENT.md") + read("SETUP.md"), /install card|Add to Home/);
+    run(folder, "git", "init", "-q");
+    run(folder, "git", "add", "-A");
+    run(folder, process.execPath, "--test");
+    run(folder, process.execPath, path.join(template, "node_modules/eslint/bin/eslint.js"), ".");
+  }
 });
 
 test("setup refuses choices it does not know", () => {
@@ -128,7 +149,7 @@ test("pressing Enter through setup takes the recommended path", () => {
     cpSync(path.join(template, entry), path.join(folder, entry), { recursive: true });
   }
   // An empty name first, which is asked again; then Enter for everything, and yes to deleting
-  const output = execFileSync("node", ["scripts/setup.js"], { cwd: folder, input: "\nMy App\n\n\n\n\n\nyes\n", encoding: "utf8" });
+  const output = execFileSync("node", ["scripts/setup.js"], { cwd: folder, input: "\nMy App\n\n\n\n\n\n\nyes\n", encoding: "utf8" });
   assert.match(output, /The name needs letters or numbers/);
   assert.deepEqual(JSON.parse(readFileSync(path.join(folder, "package.json"), "utf8")).template, RECOMMENDED);
   assert.match(readFileSync(path.join(folder, "src/app/config.js"), "utf8"), /offline: true,/);

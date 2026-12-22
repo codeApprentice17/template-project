@@ -16,13 +16,13 @@ export function readme({ name, type, level }) {
     TYPES[type],
     `## Run it\n\n${level === "bare" ? "" : "Requires Node.js 24.\n\n"}\`\`\`bash\n${level === "bare" ? "python3 -m http.server 8000" : "npm start"}\n\`\`\`\n\nThen open http://localhost:8000.${cloud ? " Until Firebase is set up it runs in demo mode: you are signed in and data stays in your browser." : ""}`,
     `## Set up\n\n[SETUP.md](SETUP.md) lists everything to do, in order.`,
-    `## Layout\n\n| Path | What goes there |\n|------|-----------------|\n| \`src/app/config.js\` | Name, color${cloud ? ", offline use" : ""} |\n| \`src/app/features/\` | One file for each screen, listed in \`index.js\` |\n| \`src/app/rules/\` | Business rules and calculations, with no page or database code |\n| \`src/core/\` | The frame the screens sit in |${cloud ? "\n| `firestore.rules` | Who can read and write |" : ""}`,
+    `## Layout\n\n| Path | What goes there |\n|------|-----------------|\n| \`src/app/config.js\` | Name, color${cloud ? ", offline use" : ""} |\n| \`src/app/features/\` | One file for each screen, listed in \`index.js\` |\n| \`src/app/rules/\` | Business rules and calculations, with no page or database code |\n| \`src/core/\` | The frame the screens sit in |\n| ${level === "bare" ? "`icons/` | The app's icon: replace the three PNG files, keeping their sizes" : "`scripts/icon-design.js` | The app's icon, drawn by `npm run icons`"} |${cloud ? "\n| `firestore.rules` | Who can read and write |" : ""}`,
     `A screen is \`{ id, title, mount(container, context) }\`, where \`context.list("name")\` gives \`watch\`, \`save\` and \`remove\` for a saved list. ${example(level)} is an example to replace.`,
     level !== "bare" && `## Check\n\n\`\`\`bash\nnpm run lint\n\`\`\`\n\n\`\`\`bash\nnpm test\n\`\`\`${cloud ? "\n\nDatabase rules (needs Java 25 or newer):\n\n```bash\nnpm run test:rules\n```" : ""}`
   ]);
 }
 
-export function setupGuide({ type, level, ai }) {
+export function setupGuide({ type, level, ai, install = true }) {
   const cloud = type !== "local";
   const bare = level === "bare";
   const full = level === "full";
@@ -78,7 +78,8 @@ export function setupGuide({ type, level, ai }) {
     !cloud && full && `## 3. Publish (optional)\n\nTo use the app on a phone it needs a web address. GitHub Pages provides one; a private repository needs a paid plan, and the page itself is public either way (your data stays in your browser).\n\n\`\`\`bash\nnpm run setup:github -- --pages\n\`\`\`\n\nMerging into \`main\` then publishes it. To do it by hand: under **Settings > Pages**, set the source to **GitHub Actions**, and under **Settings > Secrets and variables > Actions > Variables**, add \`PUBLISH_PAGES\` = \`true\`.`,
     !cloud && !full && "## Publishing\n\nThe app is plain files: any static web host can serve this folder.",
     cloud && !full && "## Publishing again\n\n```bash\nnpx -y firebase-tools@16.0.1 deploy --only firestore:rules,hosting\n```",
-    `## On a phone\n\nOpen the app's address and choose **Add to Home Screen** (Safari) or **Install app** (Chrome).${full ? "" : " It needs a connection to open."}`,
+    `## Its icon\n\nThe app starts with a placeholder. ${bare ? "Replace the three PNG files in `icons/`, keeping their names and sizes." : "Change the shapes in `scripts/icon-design.js`, then draw them:" + "\n\n```bash\nnpm run icons\n```"}${ai === "none" ? "" : "\n\nYour AI assistant can design one: tell it what the app is for."}`,
+    install && `## On a phone\n\nPhones that open the app in a browser see how to add it to the home screen. By hand: **Add to Home Screen** (Safari) or **Install app** (Chrome). Try it on a real phone.${full ? "" : " It needs a connection to open."}`,
     `## Changing your mind later\n\nSetup removed the parts this project did not choose. To add ${level === "full" ? "" : "tooling or "}another app type, make a second project from the template with the choices you want and copy your \`src/app/\` folder${cloud ? " and any changes to `firestore.rules`" : ""} into it.${cloud ? "" : " Your data moves with **Data > Download a backup**, then **Import a backup** in the new app."}`
   ]);
 }
@@ -146,7 +147,7 @@ export function agents({ type, level, ai }) {
   ]);
 }
 
-export function development({ type, level, ai }) {
+export function development({ type, level, ai, install = true }) {
   const cloud = type !== "local";
   const full = level === "full";
   return join([
@@ -156,6 +157,8 @@ export function development({ type, level, ai }) {
     ai === "none" && `## Branches\n\n${branchSteps({ level }, true)}`,
     "## Understand the request\n\n- Read the code the request touches first. Say what the app does today before saying what you will add.\n- A small, clear request: build it.\n- A feature with real choices (a new screen, new saved data): propose it first, with the choices the owner might change, and wait.\n- Stay within what was asked. Offer extras in a sentence instead of building them.",
     `## Build it\n\n- Plain HTML, CSS and JavaScript modules. No build step, no framework, and no new dependency without asking.\n- Rules and calculations go in \`src/app/rules/\`, screens in \`src/app/features/\`. \`src/core/\` is shared with the template; change it only when the frame itself must change.\n- Calculations take today's date and the lists as arguments, so they can be tested without a page.\n- Calendar days are \`YYYY-MM-DD\` strings; moments are ISO timestamps. Add up money in cents.\n- Entries have an \`id\`. Leave out empty fields. Give a new kind of record a new list rather than adding it to one that older code would misread.\n- Messages say what happened and what to do. Nothing relies on color alone. Think about a phone first.${full ? "\n- After adding, renaming or removing a file, run `npm run files` so the offline copy is right." : ""}${type === "invite" ? "\n- Name a list `admin_...` if only admins may change it." : ""}${cloud ? "\n- Narrower access goes in `firestore.rules`, with a test in `security/rules.mjs`." : "\n- Data lives only in the browser. Keep old saved entries readable, since there is no server to fix them."}`,
+    `## Icon\n\n- Make it suit the app: one simple shape that reads when small, in \`scripts/icon-design.js\`, then \`npm run icons\`.\n- Show it to the owner before committing.\n- Keep it within 205 of the middle of the 512 square, or Android trims it, and keep the background solid.\n- A phone may keep the old icon until the app is removed from the home screen and added again, ${cloud ? "which can mean signing in again. Say so when the icon changes." : "which can delete the data saved in it. When the icon changes, say to download a backup first."}`,
+    install && `## On a phone's home screen\n\nThe install card (\`src/core/install.js\`) shows phones how to add the app. Know its limits before promising more:\n\n- A page cannot add itself. Android can offer an **Install** button that the person confirms; iPhone only allows written steps.\n- On iPhone, a link opens in the browser, never the installed app, ${cloud ? "and signing in there does not carry over" : "and what is saved there does not carry over"}. If links matter, also let people paste one into the app.\n- It cannot be tried fully on a computer. Ask the owner to try it on a real phone.`,
     `## Check it\n\n- Add tests with the change.\n- \`npm run lint\` and \`npm test\` must both pass${cloud ? ", and `npm run test:rules` if the rules changed" : ""}.\n- Look at the app in a real browser at phone width (375px) and desktop width. Tests do not catch layout problems.\n- When something fails, find the cause before changing things.`,
     `## Hand it over\n\n- Let the owner try it (\`npm start\`, then a hard reload) before committing. If port 8000 is busy, find out what is serving it before trusting the page.${full ? " Some embedded browsers cannot register a service worker, so test offline use in a normal one." : ""}${cloud ? " Once Firebase is set up, `localhost` uses the live data, so say so." : ""}\n- Say what changed, how to try it, what you checked and **what you could not check**.`,
     full && `## Release\n\n1. Pull request into \`develop\`; merge once \`Tests\` passes.\n2. Fast-forward local \`develop\`, then delete the branch here and on origin.\n3. Only when the owner asks: pull request from \`develop\` into \`main\`, merged with a merge commit.${cloud ? " Check changes to `firestore.rules` first: they deploy only from `main`." : ""}\n4. Check the workflow run succeeded and the live app shows the change.`
