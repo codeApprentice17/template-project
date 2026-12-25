@@ -38,12 +38,12 @@ test("the guide holds only what was chosen, and always the safety rules", () => 
   const text = guide({ ...all("skip"), checks: "report" });
   assert.match(text, /## Rules that always apply/);
   assert.match(text, /## Checks/);
-  assert.doesNotMatch(text, /## (Workflow|Delivery|Data safety|Structure)|Protect the main branch/);
+  assert.doesNotMatch(text, /## (Workflow|Delivery|Data safety|Structure|Usability)|Protect the main branch/);
   assert.throws(() => guide(all("skip")), /at least one/);
 });
 
 test("every combination of layers and levels writes a guide with just those layers", () => {
-  const headings = ["Workflow", "Checks", "Delivery", "Data safety", "Structure"];
+  const headings = ["Workflow", "Checks", "Delivery", "Data safety", "Structure", "Usability"];
   for (let number = 1; number < COMPLIANCE.length ** LAYERS.length; number += 1) {
     const levels = LAYERS.map((layer, at) => COMPLIANCE[Math.floor(number / COMPLIANCE.length ** at) % COMPLIANCE.length]);
     const text = guide({ type: "local", ai: "assisted", ...Object.fromEntries(LAYERS.map((layer, at) => [layer, levels[at]])) });
@@ -72,6 +72,6 @@ test("nothing is written for a choice it does not know, or into the template", (
 test("the questions can be answered by piping them in", (t) => {
   const target = folder(t);
   execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/migrate.js", import.meta.url))],
-    { input: `${target}\nlocal\nvibe\nadopt\nskip\nskip\nskip\nskip\n`, stdio: "pipe" });
+    { input: `${target}\nlocal\nvibe\nadopt\nskip\nskip\nskip\nskip\nskip\n`, stdio: "pipe" });
   assert.match(readFileSync(path.join(target, "migration-reference/AGENTS.md.txt"), "utf8"), /does not read the code/);
 });
