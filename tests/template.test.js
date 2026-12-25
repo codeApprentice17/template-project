@@ -80,6 +80,7 @@ test("instructions match how much AI helps", () => {
       assert.equal(agents({ type, level, ai: "vibe" }).includes("npm test"), level !== "bare");
       assert.equal(setupGuide({ type, level, ai: "none" }).includes("AI assistant"), false);
       assert.match(development({ type, level, ai: "none" }), /## Branches/);
+      assert.match(development({ type, level, ai: "none" }), /meaningful user-facing/);
     }
   }
 });
