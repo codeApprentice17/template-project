@@ -15,6 +15,24 @@ written by `scripts/docs.js`, so update them there too.
   would do first. Drop what the owner turns down.
 - Stay within what was asked. Offer extras in a sentence instead of building them.
 
+### Usability during feature work
+
+Consider usability whenever a change affects a meaningful user-facing screen, interaction, or workflow, including internal tools. Do not force a UX process onto backend-only, library, or infrastructure work that has no material effect on how someone uses the product.
+
+For relevant work:
+
+1. Identify the user, their goal, and the workflow affected. Review the existing interface and behavior before proposing changes.
+2. Check known feedback and previous usability findings when available. Verify older findings against the current implementation; do not assume they remain true.
+3. Use a proportionate review method: inspect the source and interaction states, walk through the running app when available, check phone and desktop layouts, and consider keyboard access. Use real user feedback only when it is actually available and authorized.
+4. Record findings with evidence, review method and scope, confidence, likely impact, and a candidate response. Keep observations separate from interpretations and recommendations.
+5. Treat recommendations as candidates. The owner decides what to accept, defer, investigate, or reject. Do not turn an unapproved usability suggestion into a product requirement.
+6. Validate the affected workflow after implementation. Consider loading, empty, success and error states, understandable feedback, consistent interactions, keyboard access, and responsive behavior where relevant.
+7. State what was checked and what was not. Source inspection is not a browser walkthrough; an AI-led review is not user research or usability testing.
+
+For a small interaction change, keep the review focused. Revisit broader usability after substantial navigation or onboarding changes, recurring feedback, or several meaningful feature slices. A review after roughly three to five substantial slices is a useful starting point, not a mandatory schedule.
+
+For work with no material user-facing effect, mark usability review not applicable and briefly explain why.
+
 ## 2. Build it
 
 - Work on a `feature/...` branch off an up-to-date `develop`. One feature to a branch.

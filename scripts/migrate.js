@@ -10,7 +10,7 @@ import { agents, claudeFile, development, handover } from "./docs.js";
 const TEMPLATE = fileURLToPath(new URL("../", import.meta.url));
 
 // In the order they are carried out
-export const LAYERS = ["workflow", "checks", "delivery", "data-safety", "structure"];
+export const LAYERS = ["workflow", "checks", "delivery", "data-safety", "structure", "usability"];
 export const COMPLIANCE = ["skip", "report", "adopt", "conform"];
 
 // Keeps the blocks marked for this level. A block starts with <!-- level level --> and ends with <!-- end -->.

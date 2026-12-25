@@ -94,6 +94,7 @@ It asks which project, what kind of app it is, and how closely to follow each la
 | `delivery` | `develop`, test address, automatic deployment and handover |
 | `data-safety` | Access rules in the repository, with tests |
 | `structure` | Business rules separate from screens and storage |
+| `usability` | Evidence-led review of meaningful user-facing workflows, scaled to the project |
 
 | Compliance | What the agent does |
 |------------|---------------------|
